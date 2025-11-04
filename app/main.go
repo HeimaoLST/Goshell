@@ -21,15 +21,14 @@ func main() {
 	paths := strings.Split(path, string(os.PathListSeparator))
 
 	commandMap := map[string]UnitStruct{"exit": {}, "echo": {}, "type": {}}
-
+	scanner := bufio.NewScanner(os.Stdin)
 	for {
 
 		fmt.Fprint(os.Stdout, "$ ")
 
-		scanner := bufio.NewScanner(os.Stdin)
-
 		scanner.Scan()
 		line := scanner.Text()
+
 		//deal with the iput
 		arr := strings.Split(line, " ")
 		command := arr[0]
@@ -68,24 +67,25 @@ func main() {
 				if err != nil {
 					continue
 				}
-				shellPrint("%s is %s\n", targetCommand, path)
-				if !ok {
+				if ok {
+					shellPrint("%s is %s\n", targetCommand, path)
+				} else {
 					shellPrint("%s: not found\n", targetCommand)
 				}
 				continue
 			}
 		}
-		execuableFile, ok, err := searchInPath(paths, command)
+		_, ok, err := searchInPath(paths, command)
 		if err != nil {
 			continue
 		}
 		if ok {
-			cmd := exec.Command(execuableFile, arr...)
+			cmd := exec.Command(command, arr[1:]...)
 			output, err := cmd.CombinedOutput()
 			if err != nil {
 				continue
 			}
-			shellPrint("%s\n", output)
+			shellPrint("%s", output)
 			continue
 		}
 
