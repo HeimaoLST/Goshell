@@ -11,8 +11,12 @@ import (
 var _ = fmt.Fprint
 var _ = os.Stdout
 
+type UnitStruct struct{}
+
 func main() {
 	// TODO: Uncomment the code below to pass the first stage
+	commandMap := map[string]UnitStruct{"exit": {}, "echo": {}, "type": {}}
+
 	for {
 
 		fmt.Fprint(os.Stdout, "$ ")
@@ -39,8 +43,21 @@ func main() {
 				fmt.Fprintln(os.Stdin)
 				continue
 			}
+		case "type":
+			{
+				if len(arr) == 1 {
+					fmt.Fprintf(os.Stdout, "%s: wrong argument\n", arr[0])
+					continue
+				}
+				if _, ok := commandMap[arr[1]]; ok {
+					fmt.Fprintf(os.Stdout, "%s is a shell builtin\n", arr[1])
+				} else {
+					fmt.Fprintf(os.Stdout, "%s: not found\n", arr[1])
+				}
+				continue
+			}
 		}
-	
+
 		fmt.Fprintf(os.Stdout, "%s: command not found\n", arr[0])
 
 	}
