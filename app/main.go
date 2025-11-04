@@ -80,7 +80,7 @@ func main() {
 			continue
 		}
 		if ok {
-			cmd := exec.Command(execuableFile, arr[1:]...)
+			cmd := exec.Command(execuableFile, arr...)
 			output, err := cmd.CombinedOutput()
 			if err != nil {
 				continue
