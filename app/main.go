@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -15,6 +16,8 @@ type UnitStruct struct{}
 
 func main() {
 	// TODO: Uncomment the code below to pass the first stage
+	path := os.Getenv("PATH")
+	paths := strings.Split(path, string(os.PathListSeparator))
 	commandMap := map[string]UnitStruct{"exit": {}, "echo": {}, "type": {}}
 
 	for {
@@ -45,20 +48,53 @@ func main() {
 			}
 		case "type":
 			{
+				targetCommand := arr[1]
 				if len(arr) == 1 {
 					fmt.Fprintf(os.Stdout, "%s: wrong argument\n", arr[0])
 					continue
 				}
-				if _, ok := commandMap[arr[1]]; ok {
-					fmt.Fprintf(os.Stdout, "%s is a shell builtin\n", arr[1])
-				} else {
-					fmt.Fprintf(os.Stdout, "%s: not found\n", arr[1])
+				// search in builtin
+				if _, ok := commandMap[targetCommand]; ok {
+					fmt.Fprintf(os.Stdout, "%s is a shell builtin\n", targetCommand)
+					continue
+				}
+
+				//search in path
+				ok := false
+				for _, path := range paths {
+					path, found, err := existInDir(path, targetCommand)
+					if err != nil {
+						continue
+					}
+					if found {
+						fmt.Fprintf(os.Stdout, "%s is %s\n", targetCommand, path)
+						ok = true
+						break
+
+					}
+				}
+				if !ok {
+					fmt.Fprintf(os.Stdout, "%s: not found\n", targetCommand)
 				}
 				continue
 			}
+
 		}
 
 		fmt.Fprintf(os.Stdout, "%s: command not found\n", arr[0])
 
 	}
+}
+
+func existInDir(dir, target string) (string, bool, error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return "", false, err
+	}
+	for _, e := range entries {
+		if !e.IsDir() && e.Name() == target {
+			return filepath.Join(dir, e.Name()), true, nil
+		}
+	}
+	return "", false, nil
 }
