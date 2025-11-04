@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"os"
 	"strings"
@@ -16,12 +17,28 @@ func main() {
 
 		fmt.Fprint(os.Stdout, "$ ")
 		var command string
+		scanner := bufio.NewScanner(os.Stdin)
 
-		fmt.Scanln(&command)
+		scanner.Scan()
+		line := scanner.Text()
 		//deal with the iput
-		arr := strings.Split(command, " ")
-		if arr[0] == "exit" {
-			return
+		arr := strings.Split(line, " ")
+		// if arr[0] == "exit" {
+		// 	return
+		// } else
+		switch arr[0] {
+		case "exit":
+			{
+				return
+			}
+		case "echo":
+			{
+				for _, v := range arr[1:] {
+					fmt.Fprintf(os.Stdout, "%s ", v)
+				}
+				fmt.Fprintln(os.Stdin)
+				continue
+			}
 		}
 		fmt.Fprintf(os.Stdout, "%s: command not found\n", command)
 
