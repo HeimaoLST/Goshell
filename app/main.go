@@ -93,7 +93,15 @@ func existInDir(dir, target string) (string, bool, error) {
 	}
 	for _, e := range entries {
 		if !e.IsDir() && e.Name() == target {
-			return filepath.Join(dir, e.Name()), true, nil
+			targetpath := filepath.Join(dir, e.Name())
+			info, err := os.Stat(targetpath)
+			if err != nil {
+				return "", false, err
+			}
+			perm := info.Mode().Perm()
+			if perm&0100 != 0 {
+				return targetpath, true, nil
+			}
 		}
 	}
 	return "", false, nil
