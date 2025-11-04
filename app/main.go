@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 )
@@ -18,6 +19,7 @@ func main() {
 	// TODO: Uncomment the code below to pass the first stage
 	path := os.Getenv("PATH")
 	paths := strings.Split(path, string(os.PathListSeparator))
+
 	commandMap := map[string]UnitStruct{"exit": {}, "echo": {}, "type": {}}
 
 	for {
@@ -30,10 +32,12 @@ func main() {
 		line := scanner.Text()
 		//deal with the iput
 		arr := strings.Split(line, " ")
+		command := arr[0]
+
 		// if arr[0] == "exit" {
 		// 	return
 		// } else
-		switch arr[0] {
+		switch command {
 		case "exit":
 			{
 				return
@@ -41,7 +45,7 @@ func main() {
 		case "echo":
 			{
 				for _, v := range arr[1:] {
-					fmt.Fprintf(os.Stdout, "%s ", v)
+					shellPrint("%s ", v)
 				}
 				fmt.Fprintln(os.Stdin)
 				continue
@@ -50,38 +54,42 @@ func main() {
 			{
 				targetCommand := arr[1]
 				if len(arr) == 1 {
-					fmt.Fprintf(os.Stdout, "%s: wrong argument\n", arr[0])
+					shellPrint("%s: wrong argument\n", arr[0])
 					continue
 				}
 				// search in builtin
-				if _, ok := commandMap[targetCommand]; ok {
-					fmt.Fprintf(os.Stdout, "%s is a shell builtin\n", targetCommand)
+				if searchInBuiltin(targetCommand, commandMap) {
+					shellPrint("%s is a shell builtin\n", targetCommand)
 					continue
 				}
 
 				//search in path
-				ok := false
-				for _, path := range paths {
-					path, found, err := existInDir(path, targetCommand)
-					if err != nil {
-						continue
-					}
-					if found {
-						fmt.Fprintf(os.Stdout, "%s is %s\n", targetCommand, path)
-						ok = true
-						break
-
-					}
+				path, ok, err := searchInPath(paths, targetCommand)
+				if err != nil {
+					continue
 				}
+				shellPrint("%s is %s\n", targetCommand, path)
 				if !ok {
-					fmt.Fprintf(os.Stdout, "%s: not found\n", targetCommand)
+					shellPrint("%s: not found\n", targetCommand)
 				}
 				continue
 			}
-
+		}
+		execuableFile, ok, err := searchInPath(paths, command)
+		if err != nil {
+			continue
+		}
+		if ok {
+			cmd := exec.Command(execuableFile, arr[1:]...)
+			output, err := cmd.CombinedOutput()
+			if err != nil {
+				continue
+			}
+			shellPrint("%s\n", output)
+			continue
 		}
 
-		fmt.Fprintf(os.Stdout, "%s: command not found\n", arr[0])
+		shellPrint("%s: command not found\n", arr[0])
 
 	}
 }
@@ -99,9 +107,34 @@ func existInDir(dir, target string) (string, bool, error) {
 				return "", false, err
 			}
 			perm := info.Mode().Perm()
+			//0111 is the executable file
 			if perm&0100 != 0 {
 				return targetpath, true, nil
 			}
+		}
+	}
+	return "", false, nil
+}
+
+func shellPrint(format string, a ...any) {
+	fmt.Fprintf(os.Stdout, format, a...)
+}
+func searchInBuiltin(command string, commandMap map[string]UnitStruct) bool {
+	_, ok := commandMap[command]
+	return ok
+}
+
+func searchInPath(paths []string, target string) (string, bool, error) {
+
+	for _, path := range paths {
+		path, found, err := existInDir(path, target)
+		if err != nil {
+			continue
+		}
+		if found {
+			// fmt.Fprintf(os.Stdout, "%s is %s\n", targetCommand, path)
+			return path, found, err
+
 		}
 	}
 	return "", false, nil
