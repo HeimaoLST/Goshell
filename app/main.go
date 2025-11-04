@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 )
 
 // Ensures gofmt doesn't remove the "fmt" and "os" imports in stage 1 (feel free to remove this!)
@@ -17,7 +18,11 @@ func main() {
 		var command string
 
 		fmt.Scanln(&command)
-
+		//deal with the iput
+		arr := strings.Split(command, " ")
+		if arr[0] == "exit" {
+			return
+		}
 		fmt.Fprintf(os.Stdout, "%s: command not found\n", command)
 
 	}
