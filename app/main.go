@@ -20,7 +20,7 @@ func main() {
 	path := os.Getenv("PATH")
 	paths := strings.Split(path, string(os.PathListSeparator))
 
-	commandMap := map[string]UnitStruct{"exit": {}, "echo": {}, "type": {}}
+	commandMap := map[string]UnitStruct{"exit": {}, "echo": {}, "type": {}, "pwd": {}}
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 
