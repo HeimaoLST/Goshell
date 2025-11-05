@@ -74,7 +74,17 @@ func main() {
 				}
 				continue
 			}
+		case "pwd":
+			{
+				path, err := os.Getwd()
+				if err != nil {
+					continue
+				}
+				shellPrint("%s\n", path)
+				continue
+			}
 		}
+
 		_, ok, err := searchInPath(paths, command)
 		if err != nil {
 			continue
