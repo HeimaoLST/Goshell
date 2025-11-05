@@ -93,6 +93,15 @@ func main() {
 			{
 
 				path := arr[1]
+				if path == "~" {
+					str, err := os.UserHomeDir()
+					if err != nil {
+						shellPrint("cd: %s: can't open the home directory\n", path)
+						continue
+					}
+					_ = os.Chdir(str)
+					continue
+				}
 				info, err := os.Stat(path)
 				if err != nil {
 					var pathErr *fs.PathError
