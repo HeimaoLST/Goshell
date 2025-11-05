@@ -2,7 +2,9 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -19,8 +21,12 @@ func main() {
 	// TODO: Uncomment the code below to pass the first stage
 	path := os.Getenv("PATH")
 	paths := strings.Split(path, string(os.PathListSeparator))
-
-	commandMap := map[string]UnitStruct{"exit": {}, "echo": {}, "type": {}, "pwd": {}}
+	commandMap := map[string]UnitStruct{}
+	command := []string{"exit", "echo", "type", "pwd", "cd"}
+	//init the commandmap
+	for _, v := range command {
+		commandMap[v] = UnitStruct{}
+	}
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 
@@ -81,6 +87,29 @@ func main() {
 					continue
 				}
 				shellPrint("%s\n", path)
+				continue
+			}
+		case "cd":
+			{
+
+				path := arr[1]
+				info, err := os.Stat(path)
+				if err != nil {
+					var pathErr *fs.PathError
+					if errors.As(err, &pathErr) {
+						shellPrint("cd: %s: No such file or directory\n", path)
+
+					} else {
+						shellPrint("cd: %s: %s\n", path, err.Error())
+					}
+
+					continue
+				}
+				if info.IsDir() {
+					_ = os.Chdir(path)
+					continue
+				}
+				shellPrint("cd: %s: No such file or directory\n", path)
 				continue
 			}
 		}
